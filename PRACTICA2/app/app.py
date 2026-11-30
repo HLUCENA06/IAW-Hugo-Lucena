@@ -78,7 +78,7 @@ def api_podcasts(id):
 def api_minutos(id):
     for p in leer_podcasts():
         if p["id"] == id:
-                return jsonify(p)
+                return jsonify({"id": id, "minutos": p["minutos"]})
     return jsonify({"error": "No existe ese podcast"}), 404
 
 

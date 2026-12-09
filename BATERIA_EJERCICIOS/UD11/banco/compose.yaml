@@ -1,0 +1,57 @@
+# Banco de pruebas de los bloques 1 y 2: el WordPress «de kit» de todo el curso, con TU tema hijo y TU plugin montados
+# desde web-cumbres/ (bind mounts). Cambias un fichero, recargas el navegador y lo ves: http://localhost:8098
+# Se maneja con ../bateria.sh. Desde el bloque 3, la web es TU imagen (web-cumbres/Dockerfile), sin montar nada.
+name: iaw-bateria-ud11-banco
+
+x-codigo: &codigo
+  - html:/var/www/html
+  - ../web-cumbres/wp-content/themes/cumbres-hijo:/var/www/html/wp-content/themes/cumbres-hijo:ro
+  - ../web-cumbres/wp-content/plugins/cumbres-salidas:/var/www/html/wp-content/plugins/cumbres-salidas:ro
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: banco
+      MARIADB_USER: banco
+      MARIADB_PASSWORD: banco-de-pruebas
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [datos:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+
+  app:
+    image: wordpress:7.1.4-php8.3-fpm-alpine
+    environment: &bd
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: banco
+      WORDPRESS_DB_USER: banco
+      WORDPRESS_DB_PASSWORD: banco-de-pruebas
+      WEB_VERSION: banco
+    volumes: *codigo
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    image: nginx:1.30.6-alpine
+    ports: ["8098:80"]
+    volumes:
+      - html:/var/www/html:ro
+      - ../web-cumbres/wp-content/themes/cumbres-hijo:/var/www/html/wp-content/themes/cumbres-hijo:ro
+      - ../web-cumbres/wp-content/plugins/cumbres-salidas:/var/www/html/wp-content/plugins/cumbres-salidas:ro
+      - ./web.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [app]
+
+  cli:
+    image: wordpress:cli-2.12.0-php8.3
+    profiles: [cli]                    # no arranca con «up»: lo usa bateria.sh con «run»
+    environment: *bd
+    volumes: *codigo
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  datos: {}
+  html: {}

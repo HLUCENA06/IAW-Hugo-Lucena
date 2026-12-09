@@ -29,3 +29,4 @@ USE inventario;
 
 -- ✍️ 1.4 root, solo desde el propio servidor: borra el root que entra desde cualquier sitio (sin que falle si ya no está).
 	DROP USER IF EXISTS 'root'@'%';
+

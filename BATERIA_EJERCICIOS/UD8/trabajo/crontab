@@ -1,0 +1,4 @@
+# Lo que haría cron en el servidor del club (bloque 7). Una línea por tarea:
+#   minuto  hora  día-del-mes  mes  día-de-la-semana  orden
+# ✍️ 7.2 · La copia, todas las noches a las 3:00, guardando lo que diga en /var/log/cumbres-copia.log (sin borrar lo de antes)
+

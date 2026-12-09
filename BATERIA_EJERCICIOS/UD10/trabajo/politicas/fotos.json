@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "VerElBucket",
+      "Effect": "Allow",
+      "Action": ["✍️ 3.1 · las dos acciones para ver el bucket: listar lo que hay y saber su región"],
+      "Resource": "✍️ 3.1 · el ARN del BUCKET cumbres-fotos (sin /*)"
+    },
+    {
+      "Sid": "LeerYSubirFotos",
+      "Effect": "Allow",
+      "Action": ["✍️ 3.1 · las dos acciones para bajar y subir fotos"],
+      "Resource": "✍️ 3.1 · el ARN de los OBJETOS del bucket (con /*)"
+    }
+  ]
+}

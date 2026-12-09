@@ -1,0 +1,15 @@
+# 🔮 ¿Qué pasa? Contesta ANTES de probarlo: sí o no. El comprobador te dice si aciertas y, con
+# ./bateria.sh comprobar N, por qué.
+
+# 1.a · ¿Puede tu navegador llegar directamente al puerto 8080 de Keycloak, sin pasar por Nginx?
+1.a =
+# 1.b · ¿Hace falta un certificado distinto para nube.localhost y para sso.localhost?
+1.b =
+# 2.a · Sin nube.localhost:8455 en trusted_domains, ¿se puede entrar en Nextcloud?
+2.a =
+# 3.a · ¿Funciona occ como root en este contenedor?
+3.a =
+# 4.a · ¿Puede «presidencia» (del realm cumbres) entrar en la consola de administración de Keycloak?
+4.a =
+# 5.a · Cuando presidencia entra en Nextcloud con Keycloak, ¿llega su contraseña a Nextcloud?
+5.a =

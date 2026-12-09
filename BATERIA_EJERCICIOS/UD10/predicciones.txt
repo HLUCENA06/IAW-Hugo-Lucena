@@ -1,0 +1,15 @@
+# 🔮 ¿Qué pasa? Contesta ANTES de probarlo: sí o no. El comprobador te dice si aciertas y, con
+# ./bateria.sh comprobar N, por qué.
+
+# 1.a · aws --profile nadie s3 ls (un perfil que no existe): ¿lo hace con el perfil admin?
+1.a =
+# 1.b · Los usuarios de IAM, ¿hay que crearlos otra vez en cada región?
+1.b =
+# 2.a · Si le pones AdministratorAccess directamente a una persona (no a su grupo), ¿funciona?
+2.a =
+# 3.a · Con s3:PutObject sobre cumbres-fotos/* pero SIN s3:ListBucket, ¿puede tesoreria subir una foto?
+3.a =
+# 4.a · Con el versionado activo, tesoreria sube dos veces salida.jpg: ¿se pierde la primera?
+4.a =
+# 5.a · Si pierdes club.pem, ¿puedes volver a descargarla desde AWS?
+5.a =

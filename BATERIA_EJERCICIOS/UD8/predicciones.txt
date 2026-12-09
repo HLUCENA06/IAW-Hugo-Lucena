@@ -1,0 +1,17 @@
+# 🔮 ¿Qué pasa? Contesta ANTES de probarlo: sí o no. El comprobador te dice si aciertas y, con
+# ./bateria.sh comprobar N, por qué.
+
+# 1.a · ¿Funciona wp como root (sin --allow-root)?
+1.a =
+# 1.b · wp user create pepe pepe@cumbres.localhost --role=jefe (un rol que no existe): ¿crea el usuario?
+1.b =
+# 2.a · Si borras a «antiguo» sin --reassign, ¿se quedan sus entradas?
+2.a =
+# 3.a · ¿Se puede borrar el tema activo con wp theme delete?
+3.a =
+# 4.a · Importas dos veces el mismo salidas-2025.xml: ¿se duplican las entradas?
+4.a =
+# 5.a · Con «solo el resumen» (rss_use_excerpt = 1), ¿lleva el feed el texto entero de cada entrada?
+5.a =
+# 6.a · Para cambiar la dirección de la web, ¿vale un UPDATE … REPLACE() sobre todas las tablas?
+6.a =

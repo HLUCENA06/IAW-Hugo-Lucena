@@ -41,7 +41,7 @@ def leer_podcasts(buscar=""):
 @app.route("/api/salud")
 def salud():
     # 👀 Si contesta, Gunicorn funciona. «bd» dice con qué usuario entra la API en MariaDB (o por qué no puede).
-    try:
+x    try:
         with conectar() as c, c.cursor() as cur:
             cur.execute("SELECT CURRENT_USER() AS yo")
             bd = cur.fetchone()["yo"]

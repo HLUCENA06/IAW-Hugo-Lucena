@@ -1,0 +1,13 @@
+# 🔮 ¿Qué pasa? Contesta ANTES de probarlo: sí o no. El comprobador te dice si aciertas y, con
+# ./bateria.sh comprobar N, por qué.
+
+# 1.a · Sale una versión nueva de twentytwentyfive y la actualizas: ¿conservas tu pie y tu verde?
+1.a =
+# 2.a · Desactivas el plugin cumbres-salidas: ¿sigue respondiendo /wp-json/cumbres/v1/estado?
+2.a =
+# 3.a · Cambias solo parts/footer.html y vuelves a construir: ¿se vuelven a compilar mysqli y gd?
+3.a =
+# 4.a · Con la web ya en marcha (el volumen datos creado), cambias BD_CLAVE en .env y la vuelves a arrancar: ¿funciona?
+4.a =
+# 5.a · Subes una foto y haces docker compose down (sin -v) y la vuelves a arrancar: ¿sigue la foto?
+5.a =

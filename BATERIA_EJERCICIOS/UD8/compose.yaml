@@ -1,0 +1,92 @@
+name: iaw-bateria-ud8
+
+# Batería UD8 · El Club de Montaña Las Cumbres, administrado con WP-CLI y con scripts
+#   navegador ──HTTPS :8454──▶ nginx ──FastCGI──▶ php (PHP-FPM 8.3) ──▶ db (MariaDB 11.4)
+#   admin (wp-cli): TU terminal de administrador ── lee y escribe www/cumbres y habla con db ──┘
+#                   trabajo/ = montar.sh y cumbres.sh (tus scripts), las salidas para importar, copias/ y exportar/
+# La web empieza como al final de la batería UD7 (./bateria.sh arrancar la deja así, solo la 1.ª vez).
+# Una dirección: https://cumbres.localhost:8454 (y, en el bloque 7, https://montana.localhost:8454). Dentro de «php» y de
+# «cliente», un socat lleva ese puerto a nginx (como en clase). Puertos del host: 8096 y 8454.
+# Las imágenes son las de la batería UD7 (y las del laboratorio de clase): si ya las tienes, no se descarga nada.
+
+services:
+
+  nginx:
+    build: { context: ., dockerfile: Dockerfile.nginx }
+    image: iaw-ud7-nginx
+    container_name: iawb8-nginx
+    hostname: nginx
+    command: ["/lab/arranque-nginx.sh"]
+    ports:
+      - "8096:80"
+      - "8454:8454"
+    volumes:
+      - ./arranque-nginx.sh:/lab/arranque-nginx.sh:ro
+      - ./servidor/nginx:/etc/nginx/sites-available
+      - ./www/cumbres:/var/www/cumbres
+      - ./certs:/etc/ssl/lab:ro
+      - ./logs:/var/log/nginx
+    networks: [lab, interna]
+    depends_on: [php]
+
+  php:
+    build: { context: ., dockerfile: Dockerfile.php }
+    image: iaw-ud7-php
+    container_name: iawb8-php
+    hostname: php
+    command: ["/lab/arranque-php.sh"]
+    environment:
+      PHP_INI_SCAN_DIR: ":/etc/cumbres/php"
+    volumes:
+      - ./arranque-php.sh:/lab/arranque-php.sh:ro
+      - ./www/cumbres:/var/www/cumbres
+      - ./servidor/php:/etc/cumbres/php:ro
+    networks: [lab, interna]                    # «lab» tiene salida a internet: plugins, temas y feeds de fuera
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: mariadb:11.4
+    container_name: iawb8-db
+    hostname: db
+    environment:
+      MARIADB_ROOT_PASSWORD: raiz-de-la-bateria   # solo para la batería
+    volumes:
+      - datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 20
+    networks: [interna]
+
+  admin:
+    image: wordpress:cli-php8.3
+    container_name: iawb8-admin
+    hostname: admin
+    command: ["sleep", "infinity"]
+    user: "1000:1000"                           # el mismo usuario que PHP-FPM: nunca root
+    environment:
+      HOME: /tmp
+    working_dir: /var/www/cumbres
+    volumes:
+      - ./www/cumbres:/var/www/cumbres
+      - ./trabajo:/trabajo                      # montar.sh, cumbres.sh, salidas-2025.xml, copias/ y exportar/
+    networks: [lab, interna]
+    depends_on:
+      db: { condition: service_healthy }
+
+  cliente:
+    image: alpine:3.20
+    container_name: iawb8-cliente
+    hostname: cliente
+    command: sh -c "apk add --no-cache curl socat >/dev/null && exec socat TCP-LISTEN:8454,fork,reuseaddr TCP:nginx:8454"
+    networks: [lab]
+    depends_on: [nginx]
+
+volumes:
+  datos: {}
+
+networks:
+  lab: {}
+  interna:
+    internal: true

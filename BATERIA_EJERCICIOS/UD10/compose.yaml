@@ -1,0 +1,39 @@
+name: iaw-bateria-ud10
+
+# Batería UD10 · La cuenta de AWS del Club de Montaña Las Cumbres, ensayada en local antes del Learner Lab.
+#   cli (la CLI oficial de AWS, la orden «aws» del Learner Lab) ──HTTP──▶ aws (moto: un AWS de mentira)
+# moto responde como AWS (IAM, S3, EC2, STS…) y APLICA LOS PERMISOS de IAM: si una política no deja algo, da
+# AccessDenied igual que la de verdad. No cuesta dinero ni sale a internet.
+# ⚠️ moto lo guarda todo en memoria: si se para, la cuenta vuelve a estar vacía. Por eso tu trabajo es un script
+#    (trabajo/club.sh) que la deja como tiene que estar las veces que haga falta. ./bateria.sh arrancar lo lanza solo.
+# No publica ningún puerto. Las imágenes son las del laboratorio de la UD10.
+
+services:
+
+  aws:
+    image: motoserver/moto:5.2.5
+    container_name: iawb10-aws
+    hostname: aws
+    environment:
+      MOTO_PORT: "5000"
+      INITIAL_NO_AUTH_ACTION_COUNT: "3"          # las 3 primeras peticiones sin permisos: las usa preparar.sh
+      MOTO_IAM_LOAD_MANAGED_POLICIES: "true"     # AdministratorAccess, AmazonEC2FullAccess… como en AWS
+    networks: [lab]
+
+  cli:
+    image: amazon/aws-cli:2.39.3
+    container_name: iawb10-cli
+    hostname: cli
+    entrypoint: ["sleep", "infinity"]
+    user: "${YO:-1000:1000}"                      # tu usuario (./bateria.sh lo pone): los ficheros siguen siendo tuyos
+    working_dir: /trabajo
+    environment:
+      HOME: /trabajo                             # la configuración de la CLI queda en trabajo/.aws/
+      AWS_ENDPOINT_URL: http://aws:5000          # ← la única diferencia con el Learner Lab: a quién se habla
+      AWS_PROFILE: admin
+    volumes:
+      - ./trabajo:/trabajo
+    networks: [lab]
+
+networks:
+  lab: {}

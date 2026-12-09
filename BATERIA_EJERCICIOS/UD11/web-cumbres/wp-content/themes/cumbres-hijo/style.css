@@ -1,0 +1,15 @@
+/*
+Theme Name:  Club Las Cumbres (hijo)
+✍️ 1.2:      falta la línea que lo hace HIJO de twentytwentyfive (sin ella, WordPress dice «Template is missing»)
+Description: Tema hijo de la web del Club de Montaña Las Cumbres: su verde, su pie y la próxima salida. Lo demás, del padre.
+Version:     1.0.0
+Text Domain: cumbres-hijo
+*/
+
+/* El pie del club (parts/footer.html): una raya verde encima */
+.cumbres-pie {
+	border-top: 4px solid var(--wp--custom--cumbres--verde);
+}
+.cumbres-salida {
+	font-weight: 700;
+}

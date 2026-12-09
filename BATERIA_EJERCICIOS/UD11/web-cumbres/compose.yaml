@@ -1,0 +1,74 @@
+# La web del Club Las Cumbres en marcha: base de datos, instalación (una vez), PHP-FPM y Nginx.
+#   navegador ──:8099──▶ web (Nginx) ──FastCGI──▶ app (PHP-FPM + WordPress) ──▶ db (MariaDB)
+#                          └── red «frontal» ──┘└────────── red «interna» (sin salida) ──────────┘
+# Las contraseñas y la versión salen de .env (copia de .env.ejemplo, que NO va a Git ni a la imagen).
+name: iaw-bateria-ud11
+
+x-app: &app
+  build:
+    context: .
+    target: app
+    args:
+      VERSION: ${VERSION}
+  image: cumbres-app:${VERSION}
+  environment:
+    WORDPRESS_DB_HOST: db
+    WORDPRESS_DB_NAME: ${BD_NOMBRE}
+    WORDPRESS_DB_USER: ${BD_USUARIO}
+    WORDPRESS_DB_PASSWORD: ${BD_CLAVE}
+  volumes:
+    - subidas:/var/www/web/wp-content/uploads
+  networks: [interna]
+
+services:
+
+  # 👀 La base de datos: las variables solo se leen la PRIMERA vez (con el volumen vacío)
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${BD_NOMBRE}
+      MARIADB_USER: ${BD_USUARIO}
+      MARIADB_PASSWORD: ${BD_CLAVE}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+    networks: [interna]
+    deploy:
+      resources:
+        limits: { memory: 512m }
+    restart: unless-stopped
+
+  # 👀 Se lanza, instala (si hace falta) y termina: «Exited (0)»
+  instalar:
+    <<: *app
+    command: ["instalar"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: ${BD_NOMBRE}
+      WORDPRESS_DB_USER: ${BD_USUARIO}
+      WORDPRESS_DB_PASSWORD: ${BD_CLAVE}
+      WEB_URL: ${WEB_URL}
+      WEB_ADMIN_CLAVE: ${WEB_ADMIN_CLAVE}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  # ✍️ 4.2 · app: como instalar (<<: *app), pero arranca cuando instalar ha terminado BIEN; se reinicia solo.
+  #    ✍️ 6.1 · con un límite de memoria (deploy › resources › limits). ✍️ 6.2 · pm.max_children sale de él.
+
+  # ✍️ 4.2 a 4.4 y 5.1 · web: la etapa web del Dockerfile (imagen cumbres-web:${VERSION}), la ÚNICA con puerto
+  #    (8099 → 80), en las dos redes, con las fotos (el volumen subidas, solo lectura) y cuando app esté sana.
+  #    ✍️ 6.1 · con su límite de memoria (64m).
+
+volumes:
+  datos: {}       # la base de datos: entradas, páginas, usuarios, ajustes
+  subidas: {}     # wp-content/uploads: las fotos de las salidas
+
+networks:
+  frontal: {}
+  interna:
+    # ✍️ 4.4 · una red SIN salida a internet: la base no tiene por qué hablar con nadie de fuera

@@ -1,0 +1,98 @@
+name: iaw-bateria-ud9
+
+# Batería UD9 · El espacio de trabajo de la junta del Club Las Cumbres: Nextcloud (archivos, calendario, contactos,
+# tareas, chat) y Keycloak (las cuentas del club), los dos detrás del mismo Nginx con HTTPS. Un solo login.
+#   navegador ──HTTPS :8455──▶ nginx ──┬── nube.localhost ──▶ nube (Nextcloud, Apache+PHP) ──▶ db (MariaDB 11.4)
+#                                      └── sso.localhost  ──▶ sso  (Keycloak: el que dice quién eres)
+#   nube ──(al comprobar un inicio de sesión)──▶ https://sso.localhost:8455 (por dentro, a través de nginx)
+# Tus scripts (trabajo/) se lanzan DENTRO: nube.sh en «nube» (occ) y cuentas.sh en «sso» (kcadm.sh). Con ./bateria.sh.
+# Las imágenes son las del laboratorio de la UD9: si ya las tienes, no se descarga nada. Puertos del host: 8097 y 8455.
+
+services:
+
+  nginx:
+    build: { context: ., dockerfile: Dockerfile.nginx }
+    image: iaw-ud9-nginx
+    container_name: iawb9-nginx
+    hostname: nginx
+    command: ["/lab/arranque-nginx.sh"]
+    ports:
+      - "8097:80"
+      - "8455:8455"
+    volumes:
+      - ./arranque-nginx.sh:/lab/arranque-nginx.sh:ro
+      - ./servidor/nginx:/etc/nginx/sites-available
+      - ./certs/lab.crt:/etc/ssl/lab/lab.crt:ro
+      - ./certs/lab.key:/etc/ssl/lab/lab.key:ro
+      - ./logs:/var/log/nginx
+    networks: [lab, interna]
+    depends_on: [nube, sso]
+
+  nube:
+    build: { context: ., dockerfile: Dockerfile.nube }
+    image: iaw-ud9-nube
+    container_name: iawb9-nube
+    hostname: nube
+    command: ["/lab/arranque-nube.sh"]
+    environment:
+      PHP_MEMORY_LIMIT: 512M
+      PHP_UPLOAD_LIMIT: 512M
+    volumes:
+      - ./arranque-nube.sh:/lab/arranque-nube.sh:ro
+      - nube:/var/www/html                       # Nextcloud entero (código, config/config.php y datos)
+      - ./certs/ca.crt:/lab/ca.crt:ro            # la CA de pruebas: Nextcloud aún no se fía de ella
+      - ./trabajo:/trabajo:ro                    # tu nube.sh
+    networks: [lab, interna]                     # salida a internet: la tienda de apps
+    depends_on:
+      db: { condition: service_healthy }
+
+  sso:
+    image: quay.io/keycloak/keycloak:26.8.1
+    container_name: iawb9-sso
+    hostname: sso
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin         # el administrador del realm «master» (solo para practicar)
+      KC_BOOTSTRAP_ADMIN_PASSWORD: Admin-Sso-2026
+      KC_HOSTNAME: https://sso.localhost:8455    # la dirección pública: la que va dentro de los tokens
+      KC_PROXY_HEADERS: xforwarded               # se fía de lo que le cuenta nginx (X-Forwarded-*)
+      KC_HTTP_ENABLED: "true"                    # nginx → sso va por HTTP en la red interna
+      HOME: /tmp                                 # kcadm.sh guarda aquí su sesión
+    volumes:
+      - sso:/opt/keycloak/data
+      - ./trabajo:/trabajo:ro                    # tu cuentas.sh
+    networks: [interna]                          # Keycloak NO se ve desde fuera: solo a través de nginx
+
+  db:
+    image: mariadb:11.4
+    container_name: iawb9-db
+    hostname: db
+    environment:
+      MARIADB_ROOT_PASSWORD: raiz-de-la-bateria
+    volumes:
+      - datos:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 20
+    networks: [interna]
+
+  cliente:
+    image: alpine:3.20
+    container_name: iawb9-cliente
+    hostname: cliente
+    command: sh -c "apk add --no-cache curl socat jq >/dev/null && exec socat TCP-LISTEN:8455,fork,reuseaddr TCP:nginx:8455"
+    volumes:
+      - ./certs/ca.crt:/lab/ca.crt:ro
+    networks: [lab]
+    depends_on: [nginx]
+
+volumes:
+  nube: {}
+  sso: {}
+  datos: {}
+
+networks:
+  lab: {}
+  interna:
+    internal: true

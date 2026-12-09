@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"custom": {
+			"cumbres": {
+				"verde": "✍️ 1.4 · el verde del club: #2e7d32"
+			}
+		}
+	},
+	"styles": {
+		"elements": {
+			"link": {
+				"color": { "text": "var(--wp--custom--cumbres--verde)" }
+			},
+			"button": {
+				"color": { "background": "var(--wp--custom--cumbres--verde)", "text": "#ffffff" }
+			}
+		}
+	}
+}

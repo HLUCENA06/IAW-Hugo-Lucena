@@ -2999,3 +2999,12 @@ NameError: name 'cur' is not defined. Did you mean: 'chr'?
 [2026-11-23 18:26:25 +0000] [11] [INFO] Booting worker with pid: 11
 [2026-11-23 18:26:25 +0000] [12] [INFO] Booting worker with pid: 12
 [2026-11-23 18:26:25 +0000] [13] [INFO] Booting worker with pid: 13
+[2026-11-23 19:51:47 +0000] [1] [INFO] Handling signal: term
+[2026-11-23 19:51:47 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-11-23 19:51:47 +0000] [13] [INFO] Worker exiting (pid: 13)
+[2026-11-23 19:51:47 +0000] [10] [INFO] Worker exiting (pid: 10)
+[2026-11-23 19:51:47 +0000] [12] [INFO] Worker exiting (pid: 12)
+[2026-11-23 19:51:47 +0000] [11] [INFO] Worker exiting (pid: 11)
+[2026-11-23 19:51:47 +0000] [9] [INFO] Worker exiting (pid: 9)
+[2026-11-23 19:51:47 +0000] [8] [INFO] Worker exiting (pid: 8)
+[2026-11-23 19:51:48 +0000] [1] [INFO] Shutting down: Master

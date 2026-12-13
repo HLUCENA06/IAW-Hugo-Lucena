@@ -9,7 +9,7 @@
 #
 # Bloque 2
 # 2.a · Borras wp-config.php con el club ya instalado. ¿Se pierden las entradas? (sí / no)
-2.a =
+2.a =No
 # 2.b · ¿En qué tabla guarda WordPress el título del sitio? Escribe el nombre SIN el prefijo (por ejemplo: users).
 2.b =
 #

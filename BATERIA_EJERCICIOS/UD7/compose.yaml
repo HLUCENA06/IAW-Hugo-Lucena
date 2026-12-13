@@ -69,6 +69,7 @@ services:
     user: "${YO:-1000:1000}"                      # tu usuario (./bateria.sh lo pone): los ficheros siguen siendo tuyos
     environment:
       HOME: /tmp
+      WP_CLI_ALLOW_ROOT: "1"                      # con Docker sin root, «tú» eres root dentro: que wp no se niegue
     working_dir: /var/www/cumbres
     volumes:
       - ./www/cumbres:/var/www/cumbres

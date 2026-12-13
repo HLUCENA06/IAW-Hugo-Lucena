@@ -5,6 +5,7 @@ Es lo que te preguntarán en la defensa de la práctica.
 
 1. ¿Por qué WordPress entra en MariaDB con su propio usuario y no con `root`? ¿Qué podría pasar si `cumbres_web` tuviera
    `ON *.*`?
+> 
 
 2. ¿Qué guarda `wp-config.php` y qué guarda la base de datos? Si mañana cambias la contraseña de `cumbres_web`, ¿qué dos
    sitios tienes que tocar?
